@@ -30,6 +30,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    role: {
+      type: String,
+      enum: ["seller", "user"],
+      default: "user",
+    },
+
     // ─── LOCATION — GeoJSON Point for proximity search ─────────────────────────
     location: {
       type: {
@@ -88,8 +94,8 @@ const userSchema = new mongoose.Schema(
 // ─── INDEXES ───────────────────────────────────────────────────────────────────
 
 userSchema.index({ location: "2dsphere" }); // geospatial queries
+userSchema.index({ role: 1 });
 userSchema.index({ email: 1 });
 userSchema.index({ mobile: 1 });
-
 
 module.exports = mongoose.model("User", userSchema);

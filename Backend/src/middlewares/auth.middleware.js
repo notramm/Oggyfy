@@ -34,12 +34,6 @@ async function authMiddleware(req, res, next) {
       return res.status(401).json({ message: "User no longer exists" });
     }
 
-    if (!user.isActive) {
-      return res
-        .status(403)
-        .json({ message: "Your account has been deactivated" });
-    }
-
     req.user = user;
     req.token = token;
     next();
@@ -63,8 +57,26 @@ async function authMiddleware(req, res, next) {
   }
 }
 
+// AUTHORIZE — Role-Based Access Control
+function authorize(...roles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized. Please login first" });
+    }
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: `Access denied. Required role: ${roles.join(" or ")}`,
+      });
+    }
+    next();
+  };
+}
+
 
 // EXPORT
 module.exports = {
   authMiddleware,
+  authorize,
 };
